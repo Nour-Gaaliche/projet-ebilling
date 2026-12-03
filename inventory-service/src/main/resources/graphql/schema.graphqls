@@ -1,0 +1,18 @@
+type Offre {
+    id: ID
+    code: String
+    libelle: String
+    fournisseur: String
+    unite: String
+    prixUnitaire: Float
+}
+
+type Query {
+    offres: [Offre]
+    offreById(id: ID!): Offre
+    offresParFournisseur(fournisseur: String!): [Offre]
+}
+
+type Mutation {
+    ajouterOffre(code: String!, libelle: String!, fournisseur: String!, unite: String!, prixUnitaire: Float!): Offre
+}
