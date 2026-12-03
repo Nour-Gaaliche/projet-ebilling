@@ -4,15 +4,18 @@ import com.ebilling.billingservice.entities.Facture;
 import com.ebilling.billingservice.enums.Fournisseur;
 import com.ebilling.billingservice.enums.StatutFacture;
 import com.ebilling.billingservice.repositories.FactureRepository;
+import com.ebilling.grpc.customer.CustomerServiceGrpc;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
+import org.springframework.grpc.client.ImportGrpcClients;
 import java.time.LocalDate;
 
 @SpringBootApplication
 @EnableFeignClients
+@ImportGrpcClients(target = "customer", types = CustomerServiceGrpc.CustomerServiceBlockingStub.class)
 public class BillingServiceApplication {
 
     public static void main(String[] args) {

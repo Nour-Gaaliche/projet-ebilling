@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.ebilling.grpc.customer";
+
+package customer;
+
+service CustomerService {
+  rpc GetCustomer (CustomerRequest) returns (CustomerReply);
+}
+
+message CustomerRequest {
+  int64 id = 1;
+}
+
+message CustomerReply {
+  int64 id = 1;
+  string nom = 2;
+  string cin = 3;
+  string telephone = 4;
+  string email = 5;
+}
