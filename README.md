@@ -12,14 +12,15 @@ Application de paiement de factures (SONEDE, STEG, TOPNET) realisee avec Spring 
 | customer-service | 8081 | Gestion des clients |
 | billing-service | 8082 | Gestion des factures |
 | payment-service | 8083 | Paiement des factures |
+| inventory-service | 8084 | Catalogue des offres (REST + GraphQL) |
 
 - Communication entre services : OpenFeign + Eureka
 - Configuration : https://github.com/Nour-Gaaliche/config-repo
-- Base de donnees : MySQL (une base par service : customer_db, billing_db, payment_db)
+- Base de donnees : MySQL (une base par service : customer_db, billing_db, payment_db, inventory_db)
 
 ## Technologies
 
-Java 21, Spring Boot 4.2, Spring Cloud (Eureka, Config, Gateway, OpenFeign), Spring Data JPA, MySQL, Lombok, Maven.
+Java 21, Spring Boot 4.2, Spring Cloud (Eureka, Config, Gateway, OpenFeign), Spring for GraphQL, Spring Data JPA, MySQL, Lombok, Maven.
 
 ## Lancement
 
