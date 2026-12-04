@@ -1,4 +1,31 @@
+# ============================================================
+#  Projet e-Billing : toute l'architecture en une commande
+#    1) .\build-all.ps1              (construit les jars)
+#    2) docker compose up -d --build (lance tout)
+# ============================================================
+
+# Configuration commune aux microservices Spring
+x-spring-env: &spring-env
+  SPRING_PROFILES_ACTIVE: docker
+  SPRING_CONFIG_IMPORT: configserver:http://config-service:8888
+  JAVA_TOOL_OPTIONS: -Xmx256m
+
 services:
+
+  # ---------------- Infrastructure ----------------
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   kafka:
     image: apache/kafka:latest
     container_name: kafka
@@ -30,6 +57,18 @@ services:
     depends_on:
       - kafka
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev --import-realm
+    ports:
+      - "8180:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
@@ -53,14 +92,107 @@ services:
     depends_on:
       - prometheus
 
-  keycloak:
-    image: quay.io/keycloak/keycloak:latest
-    container_name: keycloak
-    command: start-dev --import-realm
+  # ---------------- Spring Cloud ----------------
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
     ports:
-      - "8180:8080"
+      - "8761:8761"
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-    volumes:
-      - ./keycloak:/opt/keycloak/data/import
+      JAVA_TOOL_OPTIONS: -Xmx256m
+
+  config-service:
+    build: ./config-service
+    container_name: config-service
+    ports:
+      - "8888:8888"
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+
+  # ---------------- Microservices metier ----------------
+  # restart: on-failure -> si config-service n'est pas encore pret, le service redemarre tout seul
+  customer-service:
+    build: ./customer-service
+    container_name: customer-service
+    restart: on-failure
+    ports:
+      - "8081:8081"
+    environment: *spring-env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      config-service:
+        condition: service_started
+      discovery-service:
+        condition: service_started
+
+  billing-service:
+    build: ./billing-service
+    container_name: billing-service
+    restart: on-failure
+    ports:
+      - "8082:8082"
+    environment: *spring-env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      config-service:
+        condition: service_started
+      customer-service:
+        condition: service_started
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    restart: on-failure
+    ports:
+      - "8083:8083"
+    environment: *spring-env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      config-service:
+        condition: service_started
+      billing-service:
+        condition: service_started
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    restart: on-failure
+    ports:
+      - "8084:8084"
+    environment: *spring-env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      config-service:
+        condition: service_started
+
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    restart: on-failure
+    ports:
+      - "9090:9090"
+    environment: *spring-env
+    depends_on:
+      config-service:
+        condition: service_started
+      discovery-service:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+  # ---------------- Front-end ----------------
+  ebilling-frontend:
+    build: ./ebilling-frontend
+    container_name: ebilling-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway-service

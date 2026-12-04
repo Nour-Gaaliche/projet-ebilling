@@ -3,3 +3,5 @@ target/
 *.iml
 config-repo/
 node_modules/
+dist/
+.angular/
