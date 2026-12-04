@@ -1,0 +1,67 @@
+.layout { display: flex; min-height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 248px; flex-shrink: 0; background: #0f172a; color: #cbd5e1;
+  display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 24px; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #3b82f6, #6366f1); color: white;
+}
+.brand-name { color: white; font-weight: 700; font-size: 17px; }
+.brand-sub { font-size: 12px; color: #64748b; }
+.nav-title { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; padding: 0 12px 8px; }
+.nav-link {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;
+  color: #cbd5e1; text-decoration: none; font-weight: 500; margin-bottom: 2px; transition: background .15s, color .15s;
+}
+.nav-link:hover { background: #1e293b; color: white; }
+.nav-link.active { background: #1e3a8a; color: white; }
+.sidebar-footer {
+  margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #64748b;
+  padding: 12px; border-top: 1px solid #1e293b;
+}
+
+/* ---------- Topbar ---------- */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  height: 68px; background: white; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+  position: sticky; top: 0; z-index: 10;
+}
+.topbar-hello { color: var(--muted); }
+.topbar-hello strong { color: var(--text); }
+.user { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 14px;
+}
+.user-name { font-weight: 600; font-size: 14px; }
+.user-email { font-size: 12px; color: var(--muted); }
+.role { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+.content { padding: 28px 32px 48px; }
+
+/* ---------- Toasts ---------- */
+.toasts { position: fixed; top: 84px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 100; }
+.toast {
+  display: flex; align-items: flex-start; gap: 12px; width: 340px; padding: 14px 16px;
+  background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 23, 42, .15);
+  border-left: 4px solid var(--primary); animation: slide .25s ease-out;
+}
+.toast-success { border-left-color: var(--success); }
+.toast-success .toast-icon { color: var(--success); }
+.toast-error { border-left-color: var(--danger); }
+.toast-error .toast-icon { color: var(--danger); }
+.toast-body { flex: 1; }
+.toast-title { font-weight: 600; }
+.toast-msg { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.toast-close { background: none; border: none; color: var(--muted); cursor: pointer; padding: 2px; }
+@keyframes slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 900px) {
+  .sidebar { width: 72px; }
+  .brand > div:last-child, .nav-link span, .nav-title, .sidebar-footer span { display: none; }
+  .user-info, .topbar-hello { display: none; }
+}

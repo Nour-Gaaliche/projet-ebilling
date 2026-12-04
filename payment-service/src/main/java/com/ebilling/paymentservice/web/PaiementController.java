@@ -33,7 +33,7 @@ public class PaiementController {
     public Paiement payer(@RequestBody PaiementRequest req) {
         // 1. Recuperer la facture (REST via Feign)
         Facture f = billingClient.getFacture(req.factureId());
-        if ("PAYEE".equals(f.getStatut()))
+        if ("PAYEE".equals(f.getStatut()) || !repo.findByFactureId(f.getId()).isEmpty())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Facture deja payee");
 
         // 2. Enregistrer et confirmer le paiement

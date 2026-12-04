@@ -1,0 +1,62 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><app-icon name="wallet" [size]="20" /></div>
+      <div>
+        <div class="brand-name">e-Billing</div>
+        <div class="brand-sub">Paiement de factures</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-title">Menu</div>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link">
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <app-icon name="shield" [size]="16" />
+      <span>Sécurisé par Keycloak</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-hello">Bonjour, <strong>{{ user.name || user.username }}</strong> 👋</div>
+      <div class="user">
+        <div class="avatar">{{ initials }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ user.name || user.username }}</div>
+          <div class="user-email">{{ user.email }}</div>
+        </div>
+        @for (r of user.roles; track r) { <span class="role">{{ r }}</span> }
+        <button class="btn btn-ghost btn-icon" (click)="logout()" title="Déconnexion">
+          <app-icon name="logout" />
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<div class="toasts">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast" [class]="'toast toast-' + t.type">
+      <div class="toast-icon">
+        <app-icon [name]="t.type === 'success' ? 'check' : t.type === 'error' ? 'alert' : 'clock'" />
+      </div>
+      <div class="toast-body">
+        <div class="toast-title">{{ t.title }}</div>
+        @if (t.message) { <div class="toast-msg">{{ t.message }}</div> }
+      </div>
+      <button class="toast-close" (click)="toast.dismiss(t.id)"><app-icon name="x" [size]="14" /></button>
+    </div>
+  }
+</div>
